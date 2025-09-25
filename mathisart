@@ -1,0 +1,105 @@
+import json
+import boto3
+from datetime import datetime
+import uuid
+
+# Initialize DynamoDB client
+dynamodb = boto3.resource('dynamodb')
+table = dynamodb.Table('mathisartdb')
+
+def lambda_handler(event, context):
+    try:
+        # Extract x and y from the event
+        x = int(event.get('x', 5))  # Default to 5 if not provided
+        y = int(event.get('y', 5))  # Default to 5 if not provided
+        
+        # Validate inputs
+        if x <= 0 or y <= 0 or x > 50 or y > 50:
+            return {
+                'statusCode': 400,
+                'body': json.dumps({
+                    'error': 'Invalid input. x and y must be positive integers between 1 and 50'
+                })
+            }
+        
+        # Generate geometric pattern
+        pattern = generate_diamond_pattern(x, y)
+        
+        # Create metadata
+        pattern_id = str(uuid.uuid4())
+        timestamp = datetime.utcnow().isoformat()
+        
+        # Store in DynamoDB
+        response = table.put_item(
+            Item={
+                'ID': pattern_id,  # Changed to uppercase 'ID'
+                'x_value': x,
+                'y_value': y,
+                'pattern_data': pattern,
+                'pattern_type': 'diamond',
+                'created_at': timestamp,
+                'pattern_size': f"{x}x{y}"
+            }
+        )
+        
+        return {
+            'statusCode': 200,
+            'body': json.dumps({
+                'message': 'Pattern generated and stored successfully',
+                'ID': pattern_id,  # Changed to match DynamoDB key
+                'x': x,
+                'y': y,
+                'pattern': pattern,
+                'dynamodb_response': 'Success'
+            }, indent=2)
+        }
+        
+    except ValueError:
+        return {
+            'statusCode': 400,
+            'body': json.dumps({
+                'error': 'Invalid input format. x and y must be integers'
+            })
+        }
+    except Exception as e:
+        return {
+            'statusCode': 500,
+            'body': json.dumps({
+                'error': f'Internal server error: {str(e)}'
+            })
+        }
+
+def generate_diamond_pattern(x, y):
+    """
+    Generate a diamond/rhombus geometric pattern based on x and y dimensions
+    x = width, y = height
+    """
+    pattern = []
+    
+    # Calculate center points
+    center_x = x // 2
+    center_y = y // 2
+    
+    for i in range(y):
+        row = []
+        for j in range(x):
+            # Calculate distance from center using diamond/Manhattan distance
+            distance_from_center = abs(j - center_x) + abs(i - center_y)
+            max_distance = center_x + center_y
+            
+            # Create diamond pattern with different symbols based on distance
+            if distance_from_center <= max_distance // 4:
+                symbol = '●'  # Inner core
+            elif distance_from_center <= max_distance // 2:
+                symbol = '◆'  # Middle ring
+            elif distance_from_center <= 3 * max_distance // 4:
+                symbol = '◇'  # Outer ring
+            else:
+                symbol = '·'  # Background
+                
+            row.append(symbol)
+        pattern.append(''.join(row))
+    
+    return pattern
+
+
