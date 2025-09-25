@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vintage Computer — Pattern Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1020;
+      --case:#2b2f3a;
+      --screen:#dfe7d7;
+      --accent:#c7a86b;
+      --key:#e6e1d8;
+      --muted:#9aa3a6;
+      --shadow: rgba(0,0,0,0.6);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0; padding:40px; background: linear-gradient(180deg,#071021 0%, #0b1020 60%);
+      font-family: 'Share Tech Mono', monospace; color:var(--screen);
+      display:flex; align-items:center; justify-content:center; min-height:100vh;
+    }
+
+    /* Main vintage computer shell */
+    .computer-wrap{
+      width:min(920px,95%);
+      max-width:1100px;
+      background: linear-gradient(180deg,var(--case), #1f2227);
+      border-radius:18px; padding:28px; box-shadow: 0 18px 36px var(--shadow), inset 0 6px 0 rgba(255,255,255,0.03);
+      border:4px solid rgba(0,0,0,0.35);
+      display:grid; grid-template-columns: 1fr; gap:18px;
+    }
+
+    .top-row{display:flex; gap:18px; align-items:flex-start;}
+
+    .monitor{
+      flex:1; background:linear-gradient(180deg,#171a1f,#141617); border-radius:10px; padding:18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6), inset 0 -6px 20px rgba(0,0,0,0.35);
+    }
+
+    .screen-frame{
+      background:linear-gradient(180deg,#081317, #0b1620); border-radius:8px; padding:18px; height:360px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; position:relative;
+      border:3px solid rgba(255,255,255,0.04);
+    }
+
+    .screen-bezel{ width:100%; height:100%; background:var(--screen); border-radius:6px; padding:16px; overflow:auto;
+      box-shadow: inset 0 8px 24px rgba(0,0,0,0.12);
+      display:flex; flex-direction:column; align-items:flex-start; gap:8px;
+      font-family: 'Press Start 2P', monospace; color:#0b1020; font-size:12px; line-height:1.2;
+    }
+
+    .screen-title{ font-size:12px; color:var(--muted); margin-bottom:6px; }
+
+    pre.pattern-output{ background:transparent; border-radius:6px; padding:12px; width:100%; min-height:220px; margin:0; white-space:pre; overflow:auto; font-size:12px; }
+
+    /* input area */
+    .controls{ display:flex; gap:12px; align-items:center; margin-top:12px; flex-wrap:wrap; }
+    .input-wrap{ background:#0b1620; padding:8px; border-radius:6px; display:flex; gap:8px; align-items:center; box-shadow: inset 0 -4px 8px rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.03);} 
+    .input-wrap label{ font-size:11px; color:var(--muted); display:block; }
+    input.vintage-input{ width:120px; height:36px; padding:6px 8px; border-radius:6px; border:2px solid rgba(0,0,0,0.35); font-family:inherit; font-size:14px; background:linear-gradient(180deg,#e8e5dd,#dcd7c9); box-shadow: 0 6px 0 rgba(0,0,0,0.12);
+      outline:none; }
+    input.vintage-input:focus{ box-shadow: 0 0 0 4px rgba(199,168,107,0.12); }
+
+    /* Keyboard */
+    .keyboard{
+      margin-top:12px; display:grid; grid-template-columns: repeat(3,1fr); gap:10px; width:360px;
+    }
+    .key{
+      background:linear-gradient(180deg,var(--key), #d7d2c6); padding:12px; border-radius:8px; text-align:center; cursor:pointer; user-select:none; font-weight:700; box-shadow: 0 8px 0 rgba(0,0,0,0.18), inset 0 -3px 0 rgba(0,0,0,0.08);
+      border:2px solid rgba(0,0,0,0.06);
+      font-family: 'Press Start 2P', monospace; font-size:14px; color:#222;
+    }
+    .key:active{ transform:translateY(4px); box-shadow:none; }
+    .wide{ grid-column: span 3; }
+    .control-row{ display:flex; gap:10px; margin-top:12px; }
+    .btn-ctrl{ padding:10px 18px; border-radius:8px; background:linear-gradient(180deg,#c7a86b,#b5883e); box-shadow: 0 8px 0 rgba(0,0,0,0.2); cursor:pointer; font-family:'Press Start 2P', monospace; }
+
+    /* keyboard container to the right for larger screens */
+    .right-col{ width:420px; display:flex; flex-direction:column; align-items:center; }
+
+    /* footer details */
+    .brand-strip{ display:flex; gap:10px; align-items:center; justify-content:center; padding:8px; color:var(--muted); font-size:11px; }
+
+    /* Responsive adjustments */
+    @media (max-width:900px){
+      .top-row{flex-direction:column}
+      .keyboard{ width:100%; grid-template-columns: repeat(3,1fr);} 
+    }
+
+  </style>
+</head>
+<body>
+  <div class="computer-wrap" role="application" aria-label="Vintage Computer Pattern Studio">
+    <div class="top-row">
+      <div class="monitor">
+        <div class="screen-frame">
+          <div class="screen-bezel">
+            <div class="screen-title">V I N T A G E · C O M P U T E R · PATTERN STUDIO</div>
+            <pre id="patternArea" class="pattern-output">Welcome — enter numbers using the keypad below.
+
+Hints:
+• Use numbers 1–50 to render a diamond-ish pattern.
+• Press ENTER to generate. Press CLEAR to reset.</pre>
+
+            <div class="controls">
+              <div class="input-wrap">
+                <label for="inputX">X</label>
+                <input id="inputX" class="vintage-input" type="text" inputmode="numeric" maxlength="2" placeholder="Width" readonly />
+              </div>
+              <div class="input-wrap">
+                <label for="inputY">Y</label>
+                <input id="inputY" class="vintage-input" type="text" inputmode="numeric" maxlength="2" placeholder="Height" readonly />
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button id="clearBtn" class="btn-ctrl">CLEAR</button>
+                <button id="enterBtn" class="btn-ctrl">ENTER</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div style="background:linear-gradient(180deg,#101418,#0d1114); border-radius:10px; padding:14px; width:100%; display:flex; flex-direction:column; align-items:center; box-shadow: 0 10px 20px rgba(0,0,0,0.5);">
+          <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">ON-SCREEN KEYBOARD</div>
+
+          <div id="keyboard" class="keyboard" aria-hidden="false">
+            <!-- numeric keys 1-9 -->
+            <div class="key">1</div>
+            <div class="key">2</div>
+            <div class="key">3</div>
+            <div class="key">4</div>
+            <div class="key">5</div>
+            <div class="key">6</div>
+            <div class="key">7</div>
+            <div class="key">8</div>
+            <div class="key">9</div>
+            <div class="key">0</div>
+            <div class="key">⟵</div>
+            <div class="key">.</div>
+          </div>
+
+          <div class="control-row">
+            <div id="kbdClear" class="btn-ctrl" style="background:linear-gradient(180deg,#9aa3a6,#8a9496);">KBD CLEAR</div>
+            <div id="kbdEnter" class="btn-ctrl">KBD ENTER</div>
+          </div>
+
+        </div>
+
+        <div class="brand-strip" style="margin-top:12px;">🖥️ Retro UI • Pattern Studio • Built for fun</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Grab elements
+    const inputX = document.getElementById('inputX');
+    const inputY = document.getElementById('inputY');
+    const patternArea = document.getElementById('patternArea');
+    const keyboard = document.getElementById('keyboard');
+    let activeInput = inputX; // default
+
+    // Focus visuals & click to activate
+    [inputX, inputY].forEach(inp => {
+      inp.addEventListener('click', () => { setActiveInput(inp); });
+    });
+
+    function setActiveInput(inp){
+      activeInput = inp;
+      // subtle focus indicator
+      inputX.style.boxShadow = '';
+      inputY.style.boxShadow = '';
+      inp.style.boxShadow = '0 0 0 4px rgba(199,168,107,0.12)';
+    }
+
+    // Keyboard clicks
+    keyboard.addEventListener('click', (e) => {
+      const key = e.target.closest('.key');
+      if(!key) return;
+      const val = key.textContent.trim();
+      handleKey(val);
+    });
+
+    // buttons
+    document.getElementById('clearBtn').addEventListener('click', clearAll);
+    document.getElementById('enterBtn').addEventListener('click', enterPressed);
+    document.getElementById('kbdClear').addEventListener('click', clearAll);
+    document.getElementById('kbdEnter').addEventListener('click', enterPressed);
+
+    function handleKey(val){
+      if(!activeInput) setActiveInput(inputX);
+      if(val === '⟵'){
+        activeInput.value = activeInput.value.slice(0,-1);
+        return;
+      }
+      if(val === '.'){
+        // ignore dot for integer inputs
+        return;
+      }
+      // append but keep max 2 digits and numeric only
+      if(activeInput.value.length >= 2) return;
+      if(!/^[0-9]$/.test(val)) return;
+      activeInput.value += val;
+    }
+
+    function clearAll(){
+      inputX.value = '';
+      inputY.value = '';
+      patternArea.textContent = 'Cleared. Enter numbers using the keypad below.';
+    }
+
+    function enterPressed(){
+      // parse
+      const rawX = inputX.value.trim();
+      const rawY = inputY.value.trim();
+      const x = parseInt(rawX || '0',10);
+      const y = parseInt(rawY || '0',10);
+
+      // simple validation similar to your lambda
+      if(Number.isNaN(x) || Number.isNaN(y)){
+        patternArea.textContent = 'Error: Both inputs must be integers.'; return;
+      }
+      if(x <= 0 || y <= 0 || x > 50 || y > 50){
+        patternArea.textContent = 'Invalid input. x and y must be positive integers between 1 and 50.'; return;
+      }
+
+      // For testing show sum and pattern. The pattern generation below is a JS port of your diamond idea.
+      const sum = x + y;
+      const pattern = generateDiamondPattern(x,y);
+
+      // Build display: header + sum + pattern
+      let out = '';
+      out += `x = ${x}    y = ${y}    sum = ${sum}\n\n`;
+      out += pattern.join('\n');
+
+      patternArea.textContent = out;
+    }
+
+    // JS version of pattern generator (returns array of strings)
+    function generateDiamondPattern(x,y){
+      const pattern = [];
+      const center_x = Math.floor(x/2);
+      const center_y = Math.floor(y/2);
+      const max_distance = center_x + center_y;
+
+      for(let i=0;i<y;i++){
+        let row = '';
+        for(let j=0;j<x;j++){
+          const distance = Math.abs(j - center_x) + Math.abs(i - center_y);
+          let symbol = '.';
+          if(distance <= Math.floor(max_distance/4)) symbol = '●';
+          else if(distance <= Math.floor(max_distance/2)) symbol = '◆';
+          else if(distance <= Math.floor(3*max_distance/4)) symbol = '◇';
+          else symbol = '·';
+          row += symbol;
+        }
+        pattern.push(row);
+      }
+      return pattern;
+    }
+
+    // accessibility: allow keyboard navigation (numbers) and enter/escape
+    window.addEventListener('keydown', (e) => {
+      if(e.key >= '0' && e.key <= '9'){
+        handleKey(e.key);
+      }
+      if(e.key === 'Backspace') handleKey('⟵');
+      if(e.key === 'Enter') enterPressed();
+      if(e.key === 'Escape') clearAll();
+      if(e.key === 'Tab'){
+        // toggle active input
+        e.preventDefault();
+        setActiveInput(activeInput === inputX ? inputY : inputX);
+      }
+    });
+
+    // initial focus
+    setTimeout(()=> setActiveInput(inputX),200);
+  </script>
+</body>
+</html>
