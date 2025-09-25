@@ -212,54 +212,49 @@ Hints:
       patternArea.textContent = 'Cleared. Enter numbers using the keypad below.';
     }
 
-    function enterPressed(){
-      // parse
+    async function enterPressed() {
       const rawX = inputX.value.trim();
       const rawY = inputY.value.trim();
-      const x = parseInt(rawX || '0',10);
-      const y = parseInt(rawY || '0',10);
+      const x = parseInt(rawX, 10);
+      const y = parseInt(rawY, 10);
 
-      // simple validation similar to your lambda
-      if(Number.isNaN(x) || Number.isNaN(y)){
-        patternArea.textContent = 'Error: Both inputs must be integers.'; return;
-      }
-      if(x <= 0 || y <= 0 || x > 50 || y > 50){
-        patternArea.textContent = 'Invalid input. x and y must be positive integers between 1 and 50.'; return;
+      if (isNaN(x) || isNaN(y) || x <= 0 || y <= 0 || x > 50 || y > 50) {
+        patternArea.textContent = 'Invalid input. x and y must be positive integers between 1 and 50.';
+        return;
       }
 
-      // For testing show sum and pattern. The pattern generation below is a JS port of your diamond idea.
-      const sum = x + y;
-      const pattern = generateDiamondPattern(x,y);
+      patternArea.textContent = 'Generating pattern...';
 
-      // Build display: header + sum + pattern
-      let out = '';
-      out += `x = ${x}    y = ${y}    sum = ${sum}\n\n`;
-      out += pattern.join('\n');
+      try {
+        const response = await fetch('https://460f4wd8qj.execute-api.ap-south-1.amazonaws.com/dev', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ x, y }),
+        });
 
-      patternArea.textContent = out;
-    }
-
-    // JS version of pattern generator (returns array of strings)
-    function generateDiamondPattern(x,y){
-      const pattern = [];
-      const center_x = Math.floor(x/2);
-      const center_y = Math.floor(y/2);
-      const max_distance = center_x + center_y;
-
-      for(let i=0;i<y;i++){
-        let row = '';
-        for(let j=0;j<x;j++){
-          const distance = Math.abs(j - center_x) + Math.abs(i - center_y);
-          let symbol = '.';
-          if(distance <= Math.floor(max_distance/4)) symbol = '●';
-          else if(distance <= Math.floor(max_distance/2)) symbol = '◆';
-          else if(distance <= Math.floor(3*max_distance/4)) symbol = '◇';
-          else symbol = '·';
-          row += symbol;
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
         }
-        pattern.push(row);
+
+        const data = await response.json();
+        const responseBody = JSON.parse(data.body);
+
+        if (responseBody.pattern) {
+            let out = '';
+            out += `x = ${responseBody.x}    y = ${responseBody.y}\n\n`;
+            out += responseBody.pattern.join('\n');
+            patternArea.textContent = out;
+        } else {
+            patternArea.textContent = 'Error: Invalid response from server.';
+        }
+
+      } catch (error) {
+        console.error('Fetch error:', error);
+        patternArea.textContent = `Error: ${error.message}`;
       }
-      return pattern;
     }
 
     // accessibility: allow keyboard navigation (numbers) and enter/escape
